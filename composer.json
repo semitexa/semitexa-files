@@ -1,6 +1,6 @@
 {
     "name": "semitexa/files",
-    "description": "Semitexa Files — an in-OS file manager that browses real files/folders via the local bridge",
+    "description": "Semitexa Files \u2014 an in-OS file manager that browses real files/folders via the local bridge",
     "type": "semitexa-module",
     "license": "MIT",
     "authors": [
@@ -11,8 +11,8 @@
     ],
     "require": {
         "php": "^8.4",
-        "semitexa/core": ">=2026.09.17.1037 || dev-master",
-        "semitexa/llm": "*",
+        "semitexa/core": ">=2026.12.10.1734 || dev-master",
+        "semitexa/llm": ">=2026.12.10.1734 || dev-master",
         "semitexa/os": "*",
         "semitexa/ssr": "*",
         "semitexa/authorization": "*"
@@ -30,12 +30,12 @@
     "extra": {
         "semitexa-module": {
             "name": "files",
-            "description": "In-OS file manager — browses real files/folders through the local bridge"
+            "description": "In-OS file manager \u2014 browses real files/folders through the local bridge"
         },
         "semitexa": {
             "floors": {
-                "semitexa/core": "next",
-                "semitexa/llm": "next"
+                "semitexa/core": "2026.12.10.1734",
+                "semitexa/llm": "2026.12.10.1734"
             }
         }
     },
