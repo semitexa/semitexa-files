@@ -11,7 +11,7 @@ use Semitexa\Core\Http\Response\ResourceResponse;
 use Semitexa\Files\Application\Handler\PayloadHandler\FilesAppHandler;
 use Semitexa\Files\Application\Payload\Request\FilesAppPayload;
 use Semitexa\Files\Application\Service\FilesSkill;
-use Semitexa\Llm\Attribute\AsAiSkill;
+use Semitexa\Core\Tool\AsApp;
 use Semitexa\Os\Domain\Contract\OsSurfacePayloadInterface;
 
 /**
@@ -101,7 +101,8 @@ final class FilesAppHandlerTest extends TestCase
     public function the_window_is_a_console_surface_the_files_skill_opens(): void
     {
         $route = (new \ReflectionClass(FilesAppPayload::class))->getAttributes(AsProtectedPayload::class)[0]->newInstance();
-        $skill = (new \ReflectionClass(FilesSkill::class))->getAttributes(AsAiSkill::class)[0]->newInstance();
+        // verify:accept-test-change -- the window is declared #[AsApp] now (MCP rename, tk-mcp-tool-attribute-rename); same check on its entry
+        $skill = (new \ReflectionClass(FilesSkill::class))->getAttributes(AsApp::class)[0]->newInstance();
 
         self::assertInstanceOf(OsSurfacePayloadInterface::class, new FilesAppPayload(), 'gated as an OS console window, not merely signed in');
         self::assertSame('/os/app/files', $route->path);
