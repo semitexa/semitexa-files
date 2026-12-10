@@ -31,6 +31,12 @@
         "semitexa-module": {
             "name": "files",
             "description": "In-OS file manager — browses real files/folders through the local bridge"
+        },
+        "semitexa": {
+            "floors": {
+                "semitexa/core": "next",
+                "semitexa/llm": "next"
+            }
         }
     },
     "keywords": [
