@@ -60,7 +60,8 @@ final class FilesAppHandlerTest extends TestCase
     {
         // verify:accept-test-change -- the page has no palettes of its own any more; what each name leads to is checked instead
         $html = (string) $this->render()->getContent();
-        self::assertStringContainsString(OsAppHead::html(), $html);
+        self::assertStringContainsString('css/tokens.css', $head = OsAppHead::html());
+        self::assertStringContainsString($head, $html);
         self::assertSame(1, preg_match('/<style>(.*?)<\/style>/s', $html, $style));
         self::assertSame(0, preg_match_all('/#[0-9a-f]{3,8}\b|rgba?\(\s*\d/i', $style[1]), 'a colour of its own');
 
