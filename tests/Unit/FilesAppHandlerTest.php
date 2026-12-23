@@ -8,10 +8,11 @@ use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Semitexa\Authorization\Attribute\AsProtectedPayload;
 use Semitexa\Core\Http\Response\ResourceResponse;
+use Semitexa\Core\Tool\AsApp;
 use Semitexa\Files\Application\Handler\PayloadHandler\FilesAppHandler;
 use Semitexa\Files\Application\Payload\Request\FilesAppPayload;
 use Semitexa\Files\Application\Service\FilesSkill;
-use Semitexa\Core\Tool\AsApp;
+use Semitexa\Os\Application\Service\OsAppHead;
 use Semitexa\Os\Domain\Contract\OsSurfacePayloadInterface;
 
 /**
@@ -51,50 +52,26 @@ final class FilesAppHandlerTest extends TestCase
     }
 
     /**
-     * Since July every dark token named itself (--text:var(--text)): a cycle
-     * is invalid, so text, accent and folder colours silently fell away in
-     * the dark theme.
+     * The colours are the OS's: this page only gives them the names its rules use. Since July every
+     * dark token here named itself (--text:var(--text)), a cycle, and the colours silently fell away.
      */
     #[Test]
-    public function every_theme_token_has_a_value_in_both_palettes(): void
+    public function every_colour_of_the_page_is_one_the_os_sets(): void
     {
+        // verify:accept-test-change -- the page has no palettes of its own any more; what each name leads to is checked instead
         $html = (string) $this->render()->getContent();
-        self::assertSame(1, preg_match('/:root\{color-scheme:dark;([^}]*)\}/', $html, $dark));
-        self::assertSame(1, preg_match('/:root\[data-mode=light\]\{color-scheme:light;([^}]*)\}/', $html, $light));
+        self::assertStringContainsString(OsAppHead::html(), $html);
+        self::assertSame(1, preg_match('/<style>(.*?)<\/style>/s', $html, $style));
+        self::assertSame(0, preg_match_all('/#[0-9a-f]{3,8}\b|rgba?\(\s*\d/i', $style[1]), 'a colour of its own');
 
-        $tokens = static function (string $block): array {
-            preg_match_all('/(--[a-z0-9-]+):([^;]+)/', $block, $m, PREG_SET_ORDER);
-            $out = [];
-            foreach ($m as [, $name, $value]) {
-                $out[$name] = trim($value);
-            }
+        $css = \dirname((string) (new \ReflectionClass(OsAppHead::class))->getFileName(), 2) . '/Static/css/';
+        preg_match_all('/^\s*(--[a-z0-9-]+):/m', file_get_contents($css . 'tokens.css') . file_get_contents($css . 'app.css'), $os);
+        self::assertSame(1, preg_match('/:root\{([^}]*)\}/', $style[1], $root));
+        self::assertSame(8, preg_match_all('/(--[a-z0-9-]+):var\((--[a-z0-9-]+)\)/', $root[1], $named));
+        self::assertSame([], array_values(array_diff($named[2], $os[1])), 'leads to nothing the OS sets');
 
-            return $out;
-        };
-        $darkTokens = $tokens($dark[1]);
-        $lightTokens = $tokens($light[1]);
-
-        // Every token the page reads must be set by each palette: equal key
-        // lists alone would still pass if a token vanished from both.
-        preg_match_all('/var\((--[a-z0-9-]+)\)/', $html, $used);
-        $required = array_values(array_unique($used[1]));
-        sort($required);
-        self::assertSame(['--accent', '--accent-rgb', '--bg', '--dim', '--folder', '--line-rgb', '--mute', '--text', '--text-2', '--text-3'], $required);
-
-        // Each palette is checked on its own: a union would let the dark value
-        // stand in for a broken light one of the same name.
-        foreach (['dark' => $darkTokens, 'light' => $lightTokens] as $palette => $set) {
-            $names = array_keys($set);
-            sort($names);
-            self::assertSame($required, $names, "the {$palette} palette sets exactly the tokens the page uses");
-            // Each in the form its use needs: color:var(--text) takes a hex
-            // colour, rgba(var(--accent-rgb),.4) takes bare channels. Either
-            // form under the other name would leave the rule invalid.
-            foreach ($set as $name => $value) {
-                $format = str_ends_with($name, '-rgb') ? '/^\d{1,3},\d{1,3},\d{1,3}$/' : '/^#[0-9a-f]{6}$/';
-                self::assertMatchesRegularExpression($format, $value, "{$palette} {$name} is a colour in the form its use needs");
-            }
-        }
+        preg_match_all('/var\((--[a-z0-9-]+)\)/', $style[1], $used);
+        self::assertSame([], array_values(array_diff(array_unique($used[1]), $named[1], $os[1])), 'read, and set nowhere');
     }
 
     #[Test]

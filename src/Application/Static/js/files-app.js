@@ -2,23 +2,6 @@
   // The double-submit CSRF token (the readable XSRF-TOKEN cookie), echoed as
   // X-CSRF-Token: without it a signed-in POST was answered 403.
   function csrfToken(){var m=document.cookie.match(/(?:^|;\s*)XSRF-TOKEN=([^;]*)/);return m?decodeURIComponent(m[1]):'';}
-  // Follow the OS theme: the pref lives server-side; 'auto' resolves with the
-  // SAME rule as the shell (prefers-color-scheme, else dark 19:00–07:00).
-  function applyMode(mode){
-    var eff=(mode==='light'||mode==='dark')?mode:(function(){
-      try{ if(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches) return 'dark'; }catch(e){}
-      var h=new Date().getHours(); return (h>=19||h<7)?'dark':'light';
-    })();
-    var el=document.documentElement;
-    if(el.getAttribute('data-mode')!==eff){ el.setAttribute('data-mode',eff); el.style.colorScheme=eff; }
-  }
-  function syncMode(){
-    fetch('/os/preferences',{headers:{'Accept':'application/json'}})
-      .then(function(r){return r.json();}).then(function(d){ applyMode((d&&d.theme_mode)||'auto'); })
-      .catch(function(){});
-  }
-  syncMode(); window.addEventListener('focus', syncMode); setInterval(syncMode, 15000);
-
   var BRIDGE='http://127.0.0.1:8777';
   // The bridge gates every side-effecting call behind a shared token that only
   // loopback pages (this app) can obtain from /token. Fetched once, attached
